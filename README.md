@@ -7,7 +7,7 @@ through your app's own model.
 
 ```osy
 app Guide {
-  use Osysharp.MachineTranslation@0;
+  use Osysharp.MachineTranslation@1;
   model "model/**/*.osy";
 }
 ```
@@ -42,7 +42,7 @@ false: detection still works offline, nothing is sent anywhere, and every caller
 ## Testing with it
 
 No test should call a real model. Answer for the call with `CompleteWith.Stub((request, call) => new LlmResult { Response = Scripted.Text("…") })`, and make the translator
-ready with `ModelKeyIsSet.Stub(name => true)`.
+ready with `TranslatorKey.IsSet.Stub(name => true)`.
 
 ## Its tests
 

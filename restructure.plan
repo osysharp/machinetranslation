@@ -1,0 +1,85 @@
+# restructure.plan — Osysharp.MachineTranslation
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 11 declarations: 5 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 6 stay.
+# names: 3 renamed, 0 need a name, 2 keep theirs.
+
+## dependents — 3 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/harbour                          app
+../conversations-machine-translation        package
+../conversations-machine-translation/tests  app
+
+## docs — 3 pages read, 25 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/conversations-kit.md
+../../Docs/reference/ui/machine-translation-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:65
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:68
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:295
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/conversations-kit.md:393
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/machine-translation-kit.md:46
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/machine-translation-kit.md:52
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/machine-translation-kit.md:60
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/machine-translation-kit.md:67
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/harbour/locales/ar.Osysharp.MachineTranslation.osy:7: ModelKeyMissing
+# ../../Apps/harbour/locales/ar.Osysharp.MachineTranslation.osy:8: ModelKeyMissing
+# ../../Apps/harbour/locales/sv.Osysharp.MachineTranslation.osy:7: ModelKeyMissing
+# ../../Apps/harbour/locales/sv.Osysharp.MachineTranslation.osy:8: ModelKeyMissing
+# ../../Docs/reference/ui/machine-translation-kit.md:13: ModelKeyIsSet
+
+## homes — name, kind, home, as; why; how many references name it
+DefaultProfiles         function  -> LanguageProfile     static              # pinned · 1 reference in 1 file
+IsLanguageTag           function  -> ModelTranslator     static              # its users · 1 reference in 1 file
+ModelKeyIsSet           function  -> TranslatorKey       static              # pinned · 3 references in 3 files
+ModelKeyMissing         function  -> TranslatorKey       static              # pinned · 1 reference in 1 file
+SameLanguage            function  -> ModelTranslator     static              # its users · 1 reference in 1 file
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+LanguageGuess           class     -> model/LanguageGuess.osy    # from model/Detector.osy
+LanguageProfile         class     -> model/LanguageProfile.osy  # from model/Detector.osy
+LanguageDetector        class     -> model/LanguageDetector.osy # from model/Detector.osy
+TranslationTerm         class     -> model/TranslationTerm.osy  # from model/ModelTranslator.osy
+
+## stays
+LanguageDetector        class     # a class with behaviour stays its own type
+LanguageGuess           class     # kept a type of its own: your `keep` line
+LanguageProfile         class     # a class the plan gives members stays its own type
+ModelTranslator         class     # a class with behaviour stays its own type
+TranslationTerm         class     # kept a type of its own: your `keep` line
+TranslatorKey           class     # a class with behaviour stays its own type
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+IsLanguageTag
+SameLanguage
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+
+## pins
+pin DefaultProfiles -> LanguageProfile
+pin ModelKeyIsSet -> TranslatorKey
+pin ModelKeyMissing -> TranslatorKey
+keep LanguageGuess
+keep TranslationTerm
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+DefaultProfiles         LanguageProfile.DefaultProfiles  LanguageProfile.Defaults         # yours
+IsLanguageTag           ModelTranslator.IsLanguageTag    ModelTranslator.IsLanguageTag
+ModelKeyIsSet           TranslatorKey.ModelKeyIsSet      TranslatorKey.IsSet              # yours
+ModelKeyMissing         TranslatorKey.ModelKeyMissing    TranslatorKey.Missing            # yours
+SameLanguage            ModelTranslator.SameLanguage     ModelTranslator.SameLanguage

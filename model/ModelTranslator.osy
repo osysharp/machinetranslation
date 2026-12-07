@@ -2,13 +2,6 @@ namespace Osysharp.MachineTranslation;
 
 using Osysharp.Llm;
 
-/// A term a translation keeps — a product or brand name — and, when it has one, what it is called in the other language.
-public class TranslationTerm {
-  public string Term = "";
-  /// What to write instead in the other language; "" keeps `Term` as written.
-  public string Rendering = "";
-}
-
 /// Detects with `Detector` (asking the model only when it is not sure) and translates with the app's own model, through
 /// `Llm.Complete` — so the app's key, its router and its budgets decide every call, and its meter records each one.
 ///
@@ -28,14 +21,14 @@ public class ModelTranslator {
 
   /// Its key is set (or it needs none). Not ready: nothing is sent, and the caller keeps the original.
   public bool IsReady() {
-    return KeySecret == "" || ModelKeyIsSet(KeySecret);
+    return KeySecret == "" || TranslatorKey.IsSet(KeySecret);
   }
 
   /// Why it is not ready, for a person who can fix it — what to say once `IsReady()` has answered no. It does not ask
   /// for the key again: the caller has just asked, and each asking is a read of the secret. "" for a translator that
   /// needs no key.
   public string NotReadyReason() {
-    return KeySecret == "" ? "" : ModelKeyMissing(KeySecret);
+    return KeySecret == "" ? "" : TranslatorKey.Missing(KeySecret);
   }
 
   /// The language `text` is in, as a BCP-47 tag. The local detector answers when it is sure; otherwise the model is
@@ -58,7 +51,7 @@ public class ModelTranslator {
   }
 
   /// The prompt a translation sends — the instructions, then the text between markers it is told to treat as text only.
-  public string TranslatePrompt(string text, string from, string to, List<TranslationTerm> terms) {
+  string TranslatePrompt(string text, string from, string to, List<TranslationTerm> terms) {
     var keep = "";
     foreach (var t in terms) {
       keep = keep + (t.Rendering == "" ? $"\n- \"{t.Term}\" stays \"{t.Term}\"" : $"\n- \"{t.Term}\" is written \"{t.Rendering}\"");
@@ -71,7 +64,7 @@ public class ModelTranslator {
   }
 
   /// The prompt that asks which language a text is in.
-  public string DetectPrompt(string text) {
+  string DetectPrompt(string text) {
     return "Which language is the text between <text> and </text> written in? Answer with its BCP-47 language tag only — "
       + "for example en, sv, ar or pt-BR — and nothing else.\n<text>\n" + (text.Length > 1000 ? text.Substring(0, 1000) : text)
       + "\n</text>";
@@ -107,32 +100,20 @@ public class ModelTranslator {
     if (current != "") { chunks.Add(current); }
     return chunks;
   }
+
+  /// "sv-SE" and "sv" are one language.
+  public static bool SameLanguage(string? a, string? b) {
+    if (a == null || b == null) { return false; }
+    var x = a.Trim().ToLower();
+    var y = b.Trim().ToLower();
+    var xi = x.IndexOf("-");
+    var yi = y.IndexOf("-");
+    return (xi < 0 ? x : x.Substring(0, xi)) == (yi < 0 ? y : y.Substring(0, yi));
+  }
+
+  /// Is `tag` shaped like a BCP-47 language tag — "sv", "pt-br", "zh-hant"?
+  public static bool IsLanguageTag(string tag) {
+    return Regex.IsMatch(tag, "^[a-z]{2,3}(-[a-z0-9]{2,8})?$");
+  }
 }
 
-/// Does the secret named `secret` have a value? What a translator asks before it calls its model — a function of its
-/// own, so an app's test can answer it (`ModelKeyIsSet.Stub(name => true)`) and drive translation end to end with the
-/// model stubbed too, where no real key ever is.
-public bool ModelKeyIsSet(string secret) {
-  return Security.IsSecretSet(secret);
-}
-
-/// What a translator says when its key has no value — to a person who can fix it, in their language. (Outside the class:
-/// inside it, `Translate` is the translator's own.)
-public string ModelKeyMissing(string secret) {
-  return Translate($"The model key is missing — give the secret {secret} a value, and translation starts again.");
-}
-
-/// "sv-SE" and "sv" are one language.
-public bool SameLanguage(string? a, string? b) {
-  if (a == null || b == null) { return false; }
-  var x = a.Trim().ToLower();
-  var y = b.Trim().ToLower();
-  var xi = x.IndexOf("-");
-  var yi = y.IndexOf("-");
-  return (xi < 0 ? x : x.Substring(0, xi)) == (yi < 0 ? y : y.Substring(0, yi));
-}
-
-/// Is `tag` shaped like a BCP-47 language tag — "sv", "pt-br", "zh-hant"?
-public bool IsLanguageTag(string tag) {
-  return Regex.IsMatch(tag, "^[a-z]{2,3}(-[a-z0-9]{2,8})?$");
-}

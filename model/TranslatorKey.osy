@@ -1,0 +1,17 @@
+namespace Osysharp.MachineTranslation;
+
+/// The model key a translator calls its model with: whether it has a value, and what to say when it has none.
+public static class TranslatorKey {
+  /// Does the secret named `secret` have a value? What a translator asks before it calls its model — a function of its
+  /// own, so an app's test can answer it (`TranslatorKey.IsSet.Stub(name => true)`) and drive translation end to end with the
+  /// model stubbed too, where no real key ever is.
+  public static bool IsSet(string secret) {
+    return Security.IsSecretSet(secret);
+  }
+
+  /// What a translator says when its key has no value — to a person who can fix it, in their language. (Here rather than on
+  /// `ModelTranslator`: inside the translator, `Translate` is its own.)
+  internal static string Missing(string secret) {
+    return Translate($"The model key is missing — give the secret {secret} a value, and translation starts again.");
+  }
+}

@@ -1,0 +1,8 @@
+namespace Osysharp.MachineTranslation;
+
+/// A term a translation keeps — a product or brand name — and, when it has one, what it is called in the other language.
+public class TranslationTerm {
+  public string Term = "";
+  /// What to write instead in the other language; "" keeps `Term` as written.
+  public string Rendering = "";
+}

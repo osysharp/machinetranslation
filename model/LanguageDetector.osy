@@ -1,29 +1,11 @@
 namespace Osysharp.MachineTranslation;
 
-/// What a detector made of a text: its best guess, and whether it is sure enough to act on alone.
-public class LanguageGuess {
-  /// A BCP-47 tag ("sv", "ar", "pt"), or "" when the text holds no letters at all.
-  public string Language = "";
-  /// Sure: a script only one language here writes in, or a clear lead in its commonest words. Not sure: too short, or
-  /// two languages too close to tell apart — ask something that reads, rather than guess.
-  public bool Confident;
-}
-
-/// One language the detector recognises by its commonest words and the letters only it (or few others) use.
-public class LanguageProfile {
-  public string Language = "";
-  /// Its commonest short words, lower-cased — each one in a text counts once.
-  public List<string> Words = [];
-  /// Letters that point to it — each one in a text counts twice.
-  public string Letters = "";
-}
-
 /// Tells what language a text is written in, offline: first by its SCRIPT (Arabic, Hebrew, Cyrillic, Greek, Devanagari,
 /// Thai, Japanese, Korean, Chinese), then — for the Latin alphabet — by the commonest words and the telling letters of
 /// each language in `Profiles`. Deterministic: the same text, the same answer, everywhere.
 public class LanguageDetector {
   /// The Latin-alphabet languages it tells apart. Add a profile to recognise another.
-  public List<LanguageProfile> Profiles = DefaultProfiles();
+  public List<LanguageProfile> Profiles = LanguageProfile.Defaults();
   /// The fewest points the leading language needs before the guess is sure: a common word is 2, a telling letter 1.
   public int SureAt = 4;
 
@@ -97,36 +79,4 @@ public class LanguageDetector {
     if (top == thai) { return "th"; }
     return "zh";
   }
-}
-
-/// The twelve Latin-alphabet languages the detector knows out of the box.
-public List<LanguageProfile> DefaultProfiles() {
-  return [
-    new LanguageProfile { Language = "en", Words = ["the", "and", "is", "are", "was", "of", "to", "it", "that", "have", "not",
-      "you", "with", "for", "this", "my", "we", "but", "hello", "hi", "thanks", "please", "would", "could", "i", "can", "what"] },
-    new LanguageProfile { Language = "sv", Letters = "äö", Words = ["och", "är", "att", "det", "jag", "inte", "ett", "på",
-      "med", "för", "som", "har", "min", "mitt", "mina", "vi", "hej", "kan", "till", "av", "om", "så", "var", "tack", "fått",
-      "inget", "någon", "också", "eller", "mig", "hur", "vad"] },
-    new LanguageProfile { Language = "da", Letters = "æø", Words = ["og", "er", "at", "det", "jeg", "ikke", "et", "på", "med",
-      "for", "som", "har", "min", "vi", "du", "kan", "til", "af", "om", "så", "hej", "mig", "tak", "hvad", "hvordan", "også"] },
-    new LanguageProfile { Language = "nb", Letters = "æø", Words = ["og", "er", "at", "det", "jeg", "ikke", "et", "på", "med",
-      "for", "som", "har", "min", "vi", "du", "kan", "til", "av", "om", "så", "hei", "meg", "takk", "hva", "hvordan", "også"] },
-    new LanguageProfile { Language = "de", Letters = "ßü", Words = ["und", "ist", "der", "die", "das", "nicht", "ich", "ein",
-      "eine", "zu", "mit", "für", "auf", "es", "sie", "wir", "mein", "meine", "hallo", "haben", "von", "den", "dem", "danke",
-      "bitte", "ihr", "auch"] },
-    new LanguageProfile { Language = "nl", Words = ["en", "is", "de", "het", "een", "niet", "ik", "van", "dat", "met", "voor",
-      "op", "zijn", "wij", "mijn", "hallo", "heb", "te", "je", "bedankt", "graag", "ook"] },
-    new LanguageProfile { Language = "fr", Letters = "êèàù", Words = ["et", "est", "le", "la", "les", "des", "je", "ne", "pas",
-      "un", "une", "pour", "avec", "que", "qui", "nous", "vous", "mon", "ma", "bonjour", "ce", "dans", "du", "merci", "mais"] },
-    new LanguageProfile { Language = "es", Letters = "ñ¿¡", Words = ["y", "es", "el", "la", "los", "las", "de", "que", "no",
-      "un", "una", "para", "con", "por", "mi", "hola", "en", "lo", "pero", "se", "del", "gracias", "está", "estoy"] },
-    new LanguageProfile { Language = "pt", Letters = "ãõ", Words = ["e", "é", "o", "os", "as", "de", "que", "não", "um", "uma",
-      "para", "com", "por", "meu", "minha", "olá", "em", "do", "da", "se", "mas", "obrigado", "obrigada", "está", "estou"] },
-    new LanguageProfile { Language = "it", Words = ["e", "è", "il", "la", "le", "di", "che", "non", "un", "una", "per", "con",
-      "mio", "mia", "ciao", "in", "del", "della", "sono", "ho", "grazie", "ma", "questo"] },
-    new LanguageProfile { Language = "fi", Letters = "äö", Words = ["ja", "on", "ei", "se", "minä", "olen", "että", "hei",
-      "kiitos", "tämä", "mutta", "kanssa", "oli", "ole", "mitä", "kun", "voi", "minun", "en", "ole", "ei"] },
-    new LanguageProfile { Language = "pl", Letters = "łąęśżźćń", Words = ["i", "jest", "nie", "się", "to", "w", "na", "że",
-      "z", "do", "mój", "moja", "cześć", "jak", "ale", "dla", "jestem", "mam", "dziękuję", "proszę"] },
-  ];
 }

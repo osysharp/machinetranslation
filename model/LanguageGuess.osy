@@ -1,0 +1,10 @@
+namespace Osysharp.MachineTranslation;
+
+/// What a detector made of a text: its best guess, and whether it is sure enough to act on alone.
+public class LanguageGuess {
+  /// A BCP-47 tag ("sv", "ar", "pt"), or "" when the text holds no letters at all.
+  public string Language = "";
+  /// Sure: a script only one language here writes in, or a clear lead in its commonest words. Not sure: too short, or
+  /// two languages too close to tell apart — ask something that reads, rather than guess.
+  public bool Confident;
+}

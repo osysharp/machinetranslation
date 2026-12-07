@@ -82,7 +82,7 @@ void with_no_key_it_is_not_ready_and_sends_nothing() {
 
 [Test(ModelAnswers)]
 void a_test_answers_that_the_key_is_set_and_drives_a_translation_end_to_end() {
-  ModelKeyIsSet.Stub(name => name == "GuideModel");
+  TranslatorKey.IsSet.Stub(name => name == "GuideModel");
   var t = GuideTranslator();
   Assert.True(t.IsReady());
   Assert.Equal("[en] Utsikten var fantastisk.", t.Translate("Utsikten var fantastisk.", "sv", "en", []));
