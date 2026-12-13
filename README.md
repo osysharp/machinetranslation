@@ -41,7 +41,7 @@ false: detection still works offline, nothing is sent anywhere, and every caller
 
 ## Testing with it
 
-No test should call a real model. Answer for the call with `CompleteWith.Stub((request, call) => new LlmResult { Response = Scripted.Text("…") })`, and make the translator
+No test should call a real model. Answer for the call with `Llm.CompleteWith.Stub((request, call) => new LlmResult { Response = Scripted.Text("…") })`, and make the translator
 ready with `TranslatorKey.IsSet.Stub(name => true)`.
 
 ## Its tests
